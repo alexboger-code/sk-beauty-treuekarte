@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0f17">
+<meta name="robots" content="noindex">
+<title>Kasse · Stempel vergeben</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Kasse</div>
+  <h1 id="title">Stempel vergeben</h1>
+
+  <section id="lock">
+    <p class="sub">Bitte die Kassen-PIN eingeben.</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="Kassen-PIN">
+    <button class="btn" id="unlock">Entsperren</button>
+    <p class="hint" id="lockMsg"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="tabs">
+      <button id="tabStamp" class="on">Stempel geben</button>
+      <button id="tabJoin">Karte holen</button>
+    </div>
+
+    <div id="paneStamp">
+      <p class="sub" style="margin-top:16px">Kundin scannt diesen Code nach der Behandlung mit der Handy-Kamera und bekommt <b>einen</b> Stempel. Jeder Code gilt nur einmal und läuft nach kurzer Zeit ab.</p>
+      <div class="qrbox" id="qrStamp"></div>
+      <div class="bar"><i id="timer" style="width:100%"></i></div>
+      <p class="small center" id="timerText" style="margin-top:8px"></p>
+      <button class="btn" id="next">Neuer Code für nächste Kundin</button>
+      <p class="small center" style="margin-top:10px"><a id="stampLink" href="#" style="color:var(--muted)">Code-Link (zum Testen)</a></p>
+    </div>
+
+    <div id="paneJoin" class="hidden">
+      <p class="sub" style="margin-top:16px">Diesen Code am Empfang aufstellen oder ausdrucken. Neue Kundinnen scannen ihn und haben sofort ihre Karte.</p>
+      <div class="qrbox" id="qrJoin"></div>
+      <p class="small center" style="margin-top:10px" id="joinUrl"></p>
+      <button class="btn ghost" onclick="window.print()">Drucken</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = Stempel.C;
+  document.getElementById("title").textContent = "Kasse · " + C.ladenName;
+  const $ = id => document.getElementById(id);
+  let ablauf = 0, tick;
+
+  function unlock() {
+    $("lock").classList.add("hidden"); $("app").classList.remove("hidden");
+    sessionStorage.setItem("kasse-ok", "1");
+    newCode();
+    const join = C.baseUrl + "/karte.html";
+    $("qrJoin").innerHTML = Stempel.qrSvg(join, 240);
+    $("joinUrl").textContent = join;
+  }
+  $("unlock").onclick = () => {
+    if (Stempel.checkPin($("pin").value)) unlock();
+    else { $("lockMsg").textContent = "PIN falsch."; $("pin").value = ""; }
+  };
+  $("pin").addEventListener("keydown", e => { if (e.key === "Enter") $("unlock").click(); });
+  if (sessionStorage.getItem("kasse-ok")) unlock();
+
+  function newCode() {
+    const tok = Stempel.makeToken();
+    const url = C.baseUrl + "/karte.html#s=" + encodeURIComponent(tok);
+    $("qrStamp").innerHTML = Stempel.qrSvg(url, 240);
+    $("stampLink").href = url.replace(C.baseUrl, "");
+    ablauf = Date.now() + C.tokenGueltigSek * 1000;
+    clearInterval(tick); tick = setInterval(upd, 500); upd();
+  }
+  function upd() {
+    const rest = Math.max(0, Math.round((ablauf - Date.now()) / 1000));
+    $("timer").style.width = (rest / C.tokenGueltigSek * 100) + "%";
+    $("timerText").textContent = rest > 0 ? "Gültig noch " + rest + " s" : "Abgelaufen – automatisch neuer Code";
+    if (rest <= 0) newCode();
+  }
+  $("next").onclick = newCode;
+
+  function tab(join) {
+    $("tabStamp").classList.toggle("on", !join); $("tabJoin").classList.toggle("on", join);
+    $("paneStamp").classList.toggle("hidden", join); $("paneJoin").classList.toggle("hidden", !join);
+  }
+  $("tabStamp").onclick = () => tab(false);
+  $("tabJoin").onclick = () => tab(true);
+})();
+</script>
+</body>
+</html>

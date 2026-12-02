@@ -1,0 +1,77 @@
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Manrope";src:url(fonts/manrope-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  --bg:#0b0f17; --bg2:#141a26; --card:#10151f; --line:#273043;
+  --gold:#d9a94a; --gold2:#f0c873; --text:#eef1f6; --muted:#98a2b5;
+  --ok:#5fc38b; --err:#e47a6a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:"Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(120% 60% at 80% -10%,rgba(217,169,74,.16),transparent 60%),
+  radial-gradient(90% 50% at -10% 100%,rgba(70,96,140,.22),transparent 60%),var(--bg)}
+.wrap{max-width:440px;margin:0 auto;padding:28px 20px 40px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:30px;line-height:1.12;margin:8px 0 6px}
+h1 em{font-style:normal;color:var(--gold2)}
+.sub{color:var(--muted);font-size:15px;line-height:1.5}
+
+.pass{margin-top:22px;border-radius:22px;padding:20px;background:linear-gradient(160deg,#1a2130,#0d1119 70%);
+  border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.04)}
+.pass-top{display:flex;justify-content:space-between;align-items:flex-start}
+.shop{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo{width:30px;height:30px;border-radius:50%;border:2px dashed var(--gold);display:grid;place-items:center;color:var(--gold);font-size:13px}
+.pts{text-align:right}
+.pts small{display:block;font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+.pts b{font-size:28px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 18px}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid #4a5263;display:grid;place-items:center;transition:all .35s}
+.dot.on{background:var(--gold);border-color:var(--gold)}
+.dot.on svg{display:block}
+.dot svg{display:none;width:55%;height:55%}
+.dot.new{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.left small{font-size:10px;letter-spacing:.18em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.left div{font-weight:700;font-size:16px;margin-top:3px}
+
+.toast{display:none;margin-top:16px;background:#f4f5f8;color:#141821;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
+.toast.show{display:block;animation:slide .5s ease}
+.toast .t1{display:flex;justify-content:space-between;font-size:12px;color:#5b6170;margin-bottom:3px}
+.toast .t2{font-weight:700;font-size:15px}
+.toast.err{background:#2a1a1a;color:#ffd9d2;border:1px solid #6b2f28}
+.toast.err .t1{color:#e9a99c}
+@keyframes slide{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;font:700 16px "Manrope",sans-serif;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1b1406;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.steps{display:grid;gap:10px;margin-top:26px}
+.step{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1406;font:600 13px "Fraunces",serif;display:grid;place-items:center}
+.step b{display:block;font-size:14px}
+.step div span{color:var(--muted);font-size:13px;line-height:1.45}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:18px}
+.reward{display:none;margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--gold);background:rgba(217,169,74,.08)}
+.reward.show{display:block}
+.reward h2{font-family:"Fraunces",serif;font-size:22px;color:var(--gold2)}
+.reward p{color:var(--muted);font-size:14px;margin-top:4px}
+input.pin{width:100%;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0a0e15;color:var(--text);
+  font:700 22px "Manrope",sans-serif;letter-spacing:.4em;text-align:center}
+.qrbox{background:#fff;border-radius:18px;padding:14px;width:fit-content;margin:18px auto 0}
+.qrbox svg{display:block;width:240px;height:240px}
+.center{text-align:center}
+.bar{height:6px;border-radius:3px;background:#222a39;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.tabs{display:flex;gap:8px;margin-top:18px}
+.tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 14px "Manrope",sans-serif;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--gold2)}
+.small{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.logoimg{width:44px;height:30px;object-fit:contain}

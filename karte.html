@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Treuekarte</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Treuekarte</div>
+  <h1>Ihre Stempelkarte bei <em id="shopTitle">Ihr Laden</em></h1>
+  <p class="sub">Nach jeder Behandlung zeigen wir Ihnen einen Code. Einfach mit der Handy-Kamera scannen und der Stempel ist drin.</p>
+
+  <section class="pass" aria-label="Stempelkarte">
+    <div class="pass-top">
+      <div class="shop"><span class="logo" id="logo">★</span><span id="shopName">Ihr Laden</span></div>
+      <div class="pts"><small>STEMPEL</small><b id="count">0/10</b></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="left"><small id="leftLabel">Noch 10 Stempel bis</small><div id="rewardName">Ihre Belohnung</div></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="t1"><span id="toastShop">Ihr Laden</span><span>jetzt</span></div>
+    <div class="t2" id="toastMsg"></div>
+  </div>
+
+  <section class="reward" id="reward">
+    <h2>Geschafft! Ihre Belohnung wartet.</h2>
+    <p>Zeigen Sie diese Karte bei Ihrer nächsten Behandlung. Wir geben die PIN ein, dann startet Ihre neue Karte.</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN der Kasse">
+    <button class="btn" id="redeem">Belohnung einlösen</button>
+  </section>
+
+  <div class="steps">
+    <div class="step"><span class="num">1</span><div><b>Karte holen</b><span>Code im Studio scannen. Fertig, ohne App und ohne Anmeldung.</span></div></div>
+    <div class="step"><span class="num">2</span><div><b>Stempel sammeln</b><span>Pro Behandlung ein Stempel.</span></div></div>
+    <div class="step"><span class="num">3</span><div><b>Belohnung</b><span id="stepReward">Bei 10 Stempeln gibt es Ihre Belohnung.</span></div></div>
+  </div>
+
+  <p class="hint">Tipp: Legen Sie ein Lesezeichen für diese Seite an, damit Sie Ihre Karte schnell wiederfinden. Ihre Stempel werden nur auf diesem Handy in diesem Browser gespeichert.</p>
+  <p class="hint small" id="stats"></p>
+</main>
+
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const C = Stempel.C, KEY = "stempelkarte:" + C.ladenName;
+  const ziel = C.stempelZiel;
+  const check = '<svg viewBox="0 0 24 24" fill="none" stroke="#1b1406" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; }
+  }
+  function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+
+  let s = load();
+  let willkommen = false;
+  if (!s) { s = { stempel: Math.min(C.startStempel || 0, ziel - 1), benutzt: [], eingeloest: 0, seit: Date.now() }; save(s); willkommen = s.stempel > 0; }
+
+  ["shopTitle", "shopName", "toastShop"].forEach(id => document.getElementById(id).textContent = C.ladenName);
+  document.getElementById("rewardName").textContent = C.belohnung;
+  document.getElementById("stepReward").textContent = "Bei " + ziel + " Stempeln: " + C.belohnung + ".";
+  document.title = "Treuekarte · " + C.ladenName;
+  if (C.logo) document.getElementById("logo").outerHTML = '<img class="logoimg" src="' + C.logo + '" alt="">';
+
+  function render(neu) {
+    const g = document.getElementById("grid");
+    g.innerHTML = "";
+    for (let i = 0; i < ziel; i++) {
+      const d = document.createElement("div");
+      d.className = "dot" + (i < s.stempel ? " on" : "") + (neu && i === s.stempel - 1 ? " new" : "");
+      d.innerHTML = check;
+      g.appendChild(d);
+    }
+    document.getElementById("count").textContent = s.stempel + "/" + ziel;
+    const rest = ziel - s.stempel;
+    document.getElementById("leftLabel").textContent = rest > 0 ? "Noch " + rest + " Stempel bis" : "Erreicht:";
+    document.getElementById("reward").classList.toggle("show", s.stempel >= ziel);
+    document.getElementById("stats").textContent = s.eingeloest ? "Bereits eingelöste Belohnungen: " + s.eingeloest : "";
+  }
+
+  function toast(msg, err) {
+    const t = document.getElementById("toast");
+    document.getElementById("toastMsg").textContent = msg;
+    t.classList.toggle("err", !!err);
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  }
+
+  // Stempel aus der Adresse (#s=...) verarbeiten
+  function verarbeite() {
+  const m = location.hash.match(/s=([^&]+)/);
+  let neu = false;
+  if (m) {
+    const tok = decodeURIComponent(m[1]);
+    history.replaceState(null, "", location.pathname + location.search); // Neu laden stempelt nicht erneut
+    const r = Stempel.checkToken(tok);
+    if (!r.ok) toast(r.grund, true);
+    else if (s.benutzt.includes(r.id)) toast("Dieser Code wurde schon verwendet.", true);
+    else if (s.stempel >= ziel) toast("Ihre Karte ist voll. Bitte erst die Belohnung einlösen.", true);
+    else {
+      s.stempel++; s.benutzt.push(r.id); s.benutzt = s.benutzt.slice(-50); save(s); neu = true;
+      const rest = ziel - s.stempel;
+      toast(rest === 0 ? "Karte voll! Ihre Belohnung wartet." : rest === 1 ? "Noch 1 Stempel bis zu Ihrer Belohnung" : "Stempel erhalten! Noch " + rest + " bis zur Belohnung.");
+    }
+  } else if (willkommen) {
+    willkommen = false;
+    toast("Willkommen! " + s.stempel + " Stempel geschenkt. Noch " + (ziel - s.stempel) + " bis zur Belohnung.");
+  } else if (s.stempel === ziel - 1) {
+    toast("Noch 1 Stempel bis zu Ihrer Belohnung");
+  }
+  render(neu);
+  }
+  verarbeite();
+  // Ist die Karte schon offen und nur der #-Teil ändert sich, lädt der Browser nicht neu
+  window.addEventListener("hashchange", function () { s = load() || s; verarbeite(); });
+
+  document.getElementById("redeem").addEventListener("click", function () {
+    const pin = document.getElementById("pin");
+    if (!Stempel.checkPin(pin.value)) { toast("PIN falsch.", true); pin.value = ""; return; }
+    s.stempel = 0; s.eingeloest++; save(s); pin.value = "";
+    toast("Belohnung eingelöst. Viel Freude! Ihre neue Karte ist bereit.");
+    render(false);
+  });
+
+  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

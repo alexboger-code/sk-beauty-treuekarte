@@ -1,0 +1,8 @@
+node_modules/
+export/
+package.json
+package-lock.json
+flyer.html
+icon.html
+ANLEITUNG*
+.DS_Store
